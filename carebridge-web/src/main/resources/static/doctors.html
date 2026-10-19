@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CareBridge - Doctor Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+            background: #0f766e;
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #0000000d;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #0f766e;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid #99f6e4;
+            border-color: #0f766e;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        button {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            background: #0f766e;
+            color: white;
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .edit {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .delete {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .view {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .search-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-row input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #ccfbf1;
+            color: #134e4a;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .message {
+            margin: 12px 0;
+            padding: 12px;
+            border-radius: 7px;
+            display: none;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .detail {
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .detail strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #475569;
+        }
+
+        .muted {
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .form-grid,
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <h1>CareBridge Healthcare System</h1>
+        <p>Doctor Management</p>
+    </header>
+
+    <div class="panel">
+        <h2>Doctor Details</h2>
+
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+
+        <form id="doctorForm">
+            <div class="form-grid">
+
+                <div>
+                    <label for="doctorId">Doctor ID *</label>
+                    <input
+                        type="text"
+                        id="doctorId"
+                        maxlength="10"
+                        required
+                        placeholder="Enter Doctor ID">
+                </div>
+
+                <div>
+                    <label for="doctorName">Doctor Name *</label>
+                    <input
+                        type="text"
+                        id="doctorName"
+                        maxlength="20"
+                        required
+                        placeholder="Enter Doctor Name">
+                </div>
+
+                <div>
+                    <label for="doctorPhone">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="doctorPhone"
+                        maxlength="15"
+                        placeholder="Enter Phone Number">
+                </div>
+
+                <div>
+                    <label for="qualification">Qualification</label>
+                    <input
+                        type="text"
+                        id="qualification"
+                        maxlength="8"
+                        placeholder="e.g. MBBS">
+                </div>
+
+                <div>
+                    <label for="experience">Experience</label>
+                    <input
+                        type="text"
+                        id="experience"
+                        maxlength="15"
+                        placeholder="e.g. 5 years">
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button type="submit" id="saveButton" class="primary">
+                    Add Doctor
+                </button>
+
+                <button
+                    type="button"
+                    id="clearButton"
+                    class="secondary">
+                    Clear Form
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Search Doctors</h2>
+
+        <div class="search-row">
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search by Doctor ID or Name">
+
+            <button type="button" id="searchButton" class="primary">
+                Search
+            </button>
+
+            <button type="button" id="showAllButton" class="secondary">
+                Show All
+            </button>
+        </div>
+
+        <p id="countText" class="muted">Loading doctors...</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Doctor ID</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Qualification</th>
+                    <th>Experience</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody id="doctorTableBody">
+                <tr>
+                    <td colspan="6">Loading doctors...</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Selected Doctor Details</h2>
+
+        <p id="noSelection" class="muted">
+            Select a doctor using the View button to see their details.
+        </p>
+
+        <div id="doctorDetails" class="details-grid" hidden>
+            <div class="detail">
+                <strong>Doctor ID</strong>
+                <span id="detailId"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Name</strong>
+                <span id="detailName"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Phone</strong>
+                <span id="detailPhone"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Qualification</strong>
+                <span id="detailQualification"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Experience</strong>
+                <span id="detailExperience"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button type="button" class="secondary"
+                onclick="window.location.href='/'">
+            Back to Home
+        </button>
+
+        <button type="button" class="secondary"
+                onclick="window.location.href='/patients.html'">
+            Patient Management
+        </button>
+    </div>
+
+</div>
+
+<script>
+    const API_URL = "/api/doctors";
+
+    const doctorForm = document.getElementById("doctorForm");
+    const doctorId = document.getElementById("doctorId");
+    const doctorName = document.getElementById("doctorName");
+    const doctorPhone = document.getElementById("doctorPhone");
+    const qualification = document.getElementById("qualification");
+    const experience = document.getElementById("experience");
+
+    const tableBody = document.getElementById("doctorTableBody");
+    const searchInput = document.getElementById("searchInput");
+    const saveButton = document.getElementById("saveButton");
+    const messageBox = document.getElementById("message");
+
+    let editingDoctorId = null;
+    let messageTimer = null;
+
+    function showMessage(message, isError = false) {
+        messageBox.textContent = message;
+        messageBox.className = "message " + (isError ? "error" : "success");
+        messageBox.style.display = "block";
+
+        clearTimeout(messageTimer);
+
+        messageTimer = setTimeout(() => {
+            messageBox.style.display = "none";
+        }, 5000);
+    }
+
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, options);
+
+        if (!response.ok) {
+            let errorMessage = "Request failed. HTTP " + response.status;
+
+            try {
+                const body = await response.text();
+
+                if (body) {
+                    errorMessage += ": " + body;
+                }
+            } catch (_) {
+                // Keep the original HTTP error message.
+            }
+
+            throw new Error(errorMessage);
+        }
+
+        if (response.status === 204) {
+            return null;
+        }
+
+        const text = await response.text();
+
+        return text ? JSON.parse(text) : null;
+    }
+
+    function addCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value == null || value === "" ? "—" : String(value);
+        row.appendChild(cell);
+        return cell;
+    }
+
+    function addActionButton(cell, label, cssClass, handler) {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = label;
+        button.className = cssClass;
+
+        button.addEventListener("click", handler);
+
+        cell.appendChild(button);
+    }
+
+    function renderDoctors(doctors) {
+        tableBody.replaceChildren();
+
+        document.getElementById("countText").textContent =
+            doctors.length + (doctors.length === 1 ? " doctor found" : " doctors found");
+
+        if (doctors.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 6;
+            cell.textContent = "No doctors found.";
+
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+            return;
+        }
+
+        doctors.forEach(doctor => {
+            const row = document.createElement("tr");
+
+            addCell(row, doctor.D_ID);
+            addCell(row, doctor.NAME);
+            addCell(row, doctor.PHONE);
+            addCell(row, doctor.QUALIFICATION);
+            addCell(row, doctor.EXPERIENCE);
+
+            const actionsCell = document.createElement("td");
+
+            addActionButton(actionsCell, "View", "view", () => {
+                selectDoctor(doctor.D_ID);
+            });
+
+            addActionButton(actionsCell, "Edit", "edit", () => {
+                editDoctor(doctor);
+            });
+
+            addActionButton(actionsCell, "Delete", "delete", () => {
+                deleteDoctor(doctor.D_ID, doctor.NAME);
+            });
+
+            row.appendChild(actionsCell);
+            tableBody.appendChild(row);
+        });
+    }
+
+    async function loadDoctors() {
+        tableBody.replaceChildren();
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+        cell.textContent = "Loading doctors...";
+
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+
+        try {
+            const doctors = await apiRequest(API_URL);
+            renderDoctors(Array.isArray(doctors) ? doctors : []);
+        } catch (error) {
+            tableBody.replaceChildren();
+
+            const errorRow = document.createElement("tr");
+            const errorCell = document.createElement("td");
+
+            errorCell.colSpan = 6;
+            errorCell.textContent = "Unable to load doctors. " + error.message;
+
+            errorRow.appendChild(errorCell);
+            tableBody.appendChild(errorRow);
+
+            document.getElementById("countText").textContent = "Could not load doctors.";
+        }
+    }
+
+    async function searchDoctors() {
+        const query = searchInput.value.trim();
+
+        if (!query) {
+            await loadDoctors();
+            return;
+        }
+
+        try {
+            const url = API_URL + "/search?query=" + encodeURIComponent(query);
+            const doctors = await apiRequest(url);
+
+            renderDoctors(Array.isArray(doctors) ? doctors : []);
+        } catch (error) {
+            showMessage("Search failed: " + error.message, true);
+        }
+    }
+
+    async function selectDoctor(id) {
+        try {
+            const doctor = await apiRequest(
+                API_URL + "/" + encodeURIComponent(id)
+            );
+
+            document.getElementById("detailId").textContent = doctor.D_ID ?? "—";
+            document.getElementById("detailName").textContent = doctor.NAME ?? "—";
+            document.getElementById("detailPhone").textContent = doctor.PHONE ?? "—";
+            document.getElementById("detailQualification").textContent =
+                doctor.QUALIFICATION ?? "—";
+            document.getElementById("detailExperience").textContent =
+                doctor.EXPERIENCE ?? "—";
+
+            document.getElementById("noSelection").hidden = true;
+            document.getElementById("doctorDetails").hidden = false;
+        } catch (error) {
+            showMessage("Unable to select doctor: " + error.message, true);
+        }
+    }
+
+    function editDoctor(doctor) {
+        editingDoctorId = doctor.D_ID;
+
+        doctorId.value = doctor.D_ID ?? "";
+        doctorName.value = doctor.NAME ?? "";
+        doctorPhone.value = doctor.PHONE ?? "";
+        qualification.value = doctor.QUALIFICATION ?? "";
+        experience.value = doctor.EXPERIENCE ?? "";
+
+        doctorId.readOnly = true;
+        saveButton.textContent = "Update Doctor";
+
+        doctorForm.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+        doctorName.focus();
+    }
+
+    function clearForm() {
+        doctorForm.reset();
+
+        editingDoctorId = null;
+        doctorId.readOnly = false;
+        saveButton.textContent = "Add Doctor";
+    }
+
+    doctorForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const id = doctorId.value.trim();
+        const name = doctorName.value.trim();
+
+        if (!id || !name) {
+            showMessage("Doctor ID and Name are required.", true);
+            return;
+        }
+
+        const doctor = {
+            D_ID: id,
+            NAME: name,
+            PHONE: doctorPhone.value.trim(),
+            QUALIFICATION: qualification.value.trim(),
+            EXPERIENCE: experience.value.trim()
+        };
+
+        const isEditing = editingDoctorId !== null;
+
+        const url = isEditing
+            ? API_URL + "/" + encodeURIComponent(editingDoctorId)
+            : API_URL;
+
+        const method = isEditing ? "PUT" : "POST";
+
+        saveButton.disabled = true;
+
+        try {
+            await apiRequest(url, {
+                method: method,
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(doctor)
+            });
+
+            clearForm();
+            searchInput.value = "";
+
+            showMessage(isEditing
+                ? "Doctor updated successfully."
+                : "Doctor added successfully.");
+
+            await loadDoctors();
+        } catch (error) {
+            showMessage("Unable to save doctor: " + error.message, true);
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
+
+    async function deleteDoctor(id, name) {
+        const confirmed = window.confirm(
+            "Delete doctor " + name + " (" + id + ")?\n\n" +
+            "This action cannot be undone. Related appointments or records " +
+            "may prevent deletion."
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            await apiRequest(API_URL + "/" + encodeURIComponent(id), {
+                method: "DELETE"
+            });
+
+            showMessage("Doctor deleted successfully.");
+            await loadDoctors();
+        } catch (error) {
+            showMessage(
+                "Unable to delete doctor. Related records may exist. " +
+                error.message,
+                true
+            );
+        }
+    }
+
+    document.getElementById("searchButton")
+        .addEventListener("click", searchDoctors);
+
+    document.getElementById("showAllButton")
+        .addEventListener("click", async () => {
+            searchInput.value = "";
+            await loadDoctors();
+        });
+
+    document.getElementById("clearButton")
+        .addEventListener("click", clearForm);
+
+    searchInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            searchDoctors();
+        }
+    });
+
+    loadDoctors();
+</script>
+
+</body>
+</html>

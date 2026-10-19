@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CareBridge - Dynamic Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        header {
+            background: #0f766e;
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            margin-top: 0;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #0000000d;
+        }
+
+        h2 {
+            color: #0f766e;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        select,
+        input,
+        textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid #99f6e4;
+            border-color: #0f766e;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .field {
+            min-width: 0;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        button {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            background: #0f766e;
+            color: white;
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .view {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .edit {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .delete {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .search-row input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        th {
+            background: #ccfbf1;
+            color: #134e4a;
+        }
+
+        td {
+            overflow-wrap: anywhere;
+        }
+
+        .message {
+            display: none;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .muted {
+            color: #64748b;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .detail {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .detail strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            .form-grid,
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>CareBridge Healthcare System</h1>
+        <p>Dynamic Database Management</p>
+    </header>
+
+    <div id="message" class="message" role="status"
+         aria-live="polite"></div>
+
+    <section class="panel">
+        <h2>Select Table</h2>
+
+        <label for="tableSelect">Choose a database table</label>
+
+        <select id="tableSelect">
+            <option value="">Loading tables...</option>
+        </select>
+
+        <p class="muted">
+            Select a table to view and manage its records.
+        </p>
+    </section>
+
+    <section class="panel">
+        <h2 id="formHeading">Add Record</h2>
+
+        <form id="recordForm">
+            <div id="formFields" class="form-grid"></div>
+
+            <div class="actions">
+                <button type="submit" id="saveButton"
+                        class="primary">
+                    Add Record
+                </button>
+
+                <button type="button" id="clearButton"
+                        class="secondary">
+                    Clear Form
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2 id="recordsHeading">Records</h2>
+
+        <div class="search-row">
+            <input type="search"
+                   id="searchInput"
+                   placeholder="Search records">
+
+            <button type="button" id="searchButton"
+                    class="primary">
+                Search
+            </button>
+
+            <button type="button" id="showAllButton"
+                    class="secondary">
+                Show All
+            </button>
+        </div>
+
+        <p id="recordCount" class="muted">Select a table.</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody">
+                    <tr>
+                        <td>Select a table to begin.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Selected Record</h2>
+        <div id="selectedDetails" class="detail-grid">
+            <p class="muted">Use View to select a record.</p>
+        </div>
+    </section>
+
+    <div class="actions">
+        <button type="button" class="secondary"
+                onclick="location.href='/'">
+            Back to Home
+        </button>
+
+        <button type="button" class="secondary"
+                onclick="location.href='/patients.html'">
+            Patient Management
+        </button>
+
+        <button type="button" class="secondary"
+                onclick="location.href='/doctors.html'">
+            Doctor Management
+        </button>
+    </div>
+
+</div>
+
+<script>
+    const API = "/api/management";
+
+    const tableSelect = document.getElementById("tableSelect");
+    const recordForm = document.getElementById("recordForm");
+    const formFields = document.getElementById("formFields");
+    const tableHead = document.getElementById("tableHead");
+    const tableBody = document.getElementById("tableBody");
+    const searchInput = document.getElementById("searchInput");
+    const saveButton = document.getElementById("saveButton");
+    const messageBox = document.getElementById("message");
+
+    let currentTable = "";
+    let records = [];
+    let editingKey = null;
+    let fieldNames = [];
+    let primaryKeys = [];
+    let messageTimer;
+
+    /*
+     * Column definitions are taken from the uploaded TXT file.
+     * Primary keys and auto-increment columns are identified
+     * explicitly to build the form correctly.
+     */
+    const schema = {
+        APPOINTMENT: {
+            fields: [
+                "APPOINTMENT_ID", "P_ID", "STATUS",
+                "APPOINTMENT_DATE", "APPOINTMENT_TIME", "PURPOSE"
+            ],
+            pk: ["APPOINTMENT_ID"],
+            auto: ["APPOINTMENT_ID"],
+            required: ["APPOINTMENT_ID"]
+        },
+
+        BED: {
+            fields: ["BED_NO", "BED_STATUS"],
+            pk: ["BED_NO"],
+            auto: [],
+            required: ["BED_NO"]
+        },
+
+        BED_ALLOCATION: {
+            fields: [
+                "ALLOCATION_ID", "BED_NO", "ADMIT_DATE",
+                "DISCHARGE_DATE", "TIME", "P_ID", "ROOM_NO"
+            ],
+            pk: ["ALLOCATION_ID"],
+            auto: ["ALLOCATION_ID"],
+            required: ["ALLOCATION_ID"]
+        },
+
+        BILL: {
+            fields: [
+                "BILL_ID", "CONSULTATION_CHARGE", "P_ID",
+                "MEDICINE_CHARGE", "ROOM_CHARGE", "OTHER_CHARGES",
+                "SURGERY_CHARGE", "TOTAL_AMOUNT"
+            ],
+            pk: ["BILL_ID"],
+            auto: ["BILL_ID"],
+            required: ["BILL_ID"]
+        },
+
+        DEPARTMENT: {
+            fields: ["DEPT_ID", "DEPT_NAME", "LOCATION", "PHONE"],
+            pk: ["DEPT_ID"],
+            auto: [],
+            required: ["DEPT_ID"]
+        },
+
+        HOSPITAL: {
+            fields: [
+                "S_NO", "ADMIT_DATE", "ADMIT_TIME",
+                "BROUGHT_BY", "EMERGENCY_STATUS", "DISCHARGE_DATE"
+            ],
+            pk: ["S_NO"],
+            auto: [],
+            required: ["S_NO"]
+        },
+
+        MEDICAL_REPORT: {
+            fields: [
+                "REPORT_ID", "SYMPTOMS", "DIAGNOSIS", "TREATMENT",
+                "DOCTOR_NOTE", "RECORD_DATA", "P_ID", "D_ID"
+            ],
+            pk: ["REPORT_ID"],
+            auto: ["REPORT_ID"],
+            required: ["REPORT_ID"]
+        },
+
+        MEDICINE: {
+            fields: [
+                "MEDICINE_ID", "MEDICINE_NAME", "MANUFACTURE",
+                "MEDICINE_TYPE", "PRICE", "STOCK"
+            ],
+            pk: ["MEDICINE_ID"],
+            auto: ["MEDICINE_ID"],
+            required: ["MEDICINE_ID"]
+        },
+
+        PAYMENT: {
+            fields: [
+                "PAYMENT_ID", "PAYMENT_DATE",
+                "PAYMENT_STATUS", "AMOUNT"
+            ],
+            pk: ["PAYMENT_ID"],
+            auto: [],
+            required: ["PAYMENT_ID"]
+        },
+
+        PRESCRIPTION: {
+            fields: [
+                "P_ID", "PRESCRIPTION_ID", "INSTRUCTION", "D_ID"
+            ],
+            pk: ["PRESCRIPTION_ID"],
+            auto: [],
+            required: ["PRESCRIPTION_ID"]
+        },
+
+        PRESCRIPTION_ITEMS: {
+            fields: [
+                "DOSAGE", "FREQUENCY", "DURATION", "QUANTITY",
+                "PRESCRIPTION_ID", "MEDICINE_ID"
+            ],
+            pk: ["PRESCRIPTION_ID", "MEDICINE_ID"],
+            auto: [],
+            required: ["PRESCRIPTION_ID", "MEDICINE_ID"]
+        },
+
+        ROOM: {
+            fields: [
+                "ROOM_STATUS", "DAILY_CHARGES",
+                "FLOOR", "TYPE", "ROOM_NO"
+            ],
+            pk: ["ROOM_NO"],
+            auto: [],
+            required: ["ROOM_NO"]
+        },
+
+        STAFF: {
+            fields: [
+                "STAFF_ID", "NAME", "QUALIFICATION", "PHONE"
+            ],
+            pk: ["STAFF_ID"],
+            auto: [],
+            required: ["STAFF_ID"]
+        },
+
+        SURGURY: {
+            fields: [
+                "SURGERY_ID", "NAME", "TYPE", "STATUS", "COST",
+                "P_ID", "D_ID", "DOCTOR_NOTE", "DATE"
+            ],
+            pk: ["SURGERY_ID"],
+            auto: ["SURGERY_ID"],
+            required: ["SURGERY_ID"]
+        },
+
+        VISIT: {
+            fields: [
+                "visit_id", "p_id", "visit_date", "purpose", "d_id"
+            ],
+            pk: ["visit_id"],
+            auto: ["visit_id"],
+            required: ["visit_id", "p_id", "visit_date"]
+        }
+    };
+
+    function showMessage(text, error = false) {
+        messageBox.textContent = text;
+        messageBox.className = "message " + (error ? "error" : "success");
+
+        clearTimeout(messageTimer);
+
+        messageTimer = setTimeout(() => {
+            messageBox.className = "message";
+            messageBox.textContent = "";
+        }, 6000);
+    }
+
+    async function request(url, options = {}) {
+        const response = await fetch(url, options);
+
+        if (!response.ok) {
+            let detail = "";
+
+            try {
+                detail = await response.text();
+            } catch (_) {
+                // Keep the HTTP status if response text is unavailable.
+            }
+
+            throw new Error(
+                "HTTP " + response.status +
+                (detail ? ": " + detail : "")
+            );
+        }
+
+        if (response.status === 204) {
+            return null;
+        }
+
+        const text = await response.text();
+
+        return text ? JSON.parse(text) : null;
+    }
+
+    function getValue(record, column) {
+        if (Object.prototype.hasOwnProperty.call(record, column)) {
+            return record[column];
+        }
+
+        const actualKey = Object.keys(record).find(
+            key => key.toLowerCase() === column.toLowerCase()
+        );
+
+        return actualKey === undefined ? null : record[actualKey];
+    }
+
+    function makeButton(label, css, handler) {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = label;
+        button.className = css;
+        button.addEventListener("click", handler);
+
+        return button;
+    }
+
+    async function loadTables() {
+        try {
+            const tables = await request(API + "/tables");
+
+            tableSelect.replaceChildren();
+
+            const firstOption = document.createElement("option");
+            firstOption.value = "";
+            firstOption.textContent = "-- Select Table --";
+            tableSelect.appendChild(firstOption);
+
+            tables.forEach(table => {
+                const option = document.createElement("option");
+                option.value = table;
+                option.textContent = table;
+                tableSelect.appendChild(option);
+            });
+        } catch (error) {
+            tableSelect.replaceChildren();
+
+            const option = document.createElement("option");
+            option.value = "";
+            option.textContent = "Unable to load tables";
+
+            tableSelect.appendChild(option);
+
+            showMessage(
+                "Could not load tables. Check the Java backend. " +
+                error.message,
+                true
+            );
+        }
+    }
+
+    function getSchema(table) {
+        return schema[table] || null;
+    }
+
+    function clearForm() {
+        recordForm.reset();
+        editingKey = null;
+
+        if (currentTable) {
+            createFormFields();
+        }
+    }
+
+    function createFormFields() {
+        formFields.replaceChildren();
+
+        const definition = getSchema(currentTable);
+
+        if (!definition) {
+            document.getElementById("formHeading").textContent =
+                "Select a supported table";
+
+            saveButton.disabled = true;
+            return;
+        }
+
+        fieldNames = definition.fields;
+        primaryKeys = definition.pk;
+
+        document.getElementById("formHeading").textContent =
+            editingKey ? "Edit " + currentTable : "Add " + currentTable;
+
+        saveButton.textContent = editingKey ? "Update Record" : "Add Record";
+        saveButton.disabled = false;
+
+        fieldNames.forEach(column => {
+            const wrapper = document.createElement("div");
+            wrapper.className = "field";
+
+            const label = document.createElement("label");
+            label.htmlFor = "field_" + column;
+            label.textContent = column;
+
+            const input = document.createElement("input");
+            input.id = "field_" + column;
+            input.name = column;
+            input.maxLength = 500;
+            input.autocomplete = "off";
+
+            const isAuto = definition.auto.includes(column);
+            const isKey = definition.pk.includes(column);
+            const isRequired = definition.required.includes(column);
+
+            input.required = editingKey
+                ? isRequired && !isKey
+                : isRequired && !isAuto;
+
+            if (isAuto && !editingKey) {
+                input.placeholder = "Generated automatically";
+            }
+
+            if (isKey && editingKey) {
+                input.readOnly = true;
+                input.title = "Primary key cannot be changed here.";
+            }
+
+            label.appendChild(
+                document.createTextNode(isRequired ? " *" : "")
+            );
+
+            wrapper.appendChild(label);
+            wrapper.appendChild(input);
+
+            formFields.appendChild(wrapper);
+        });
+    }
+
+    async function loadRecords() {
+        if (!currentTable) {
+            return;
+        }
+
+        tableBody.replaceChildren();
+
+        const loadingRow = document.createElement("tr");
+        const loadingCell = document.createElement("td");
+
+        loadingCell.colSpan = 20;
+        loadingCell.textContent = "Loading records...";
+
+        loadingRow.appendChild(loadingCell);
+        tableBody.appendChild(loadingRow);
+
+        const query = searchInput.value.trim();
+
+        let url = API + "/" + encodeURIComponent(currentTable);
+
+        if (query) {
+            url += "?search=" + encodeURIComponent(query);
+        }
+
+        try {
+            const data = await request(url);
+
+            records = Array.isArray(data) ? data : [];
+
+            renderRecords();
+        } catch (error) {
+            tableBody.replaceChildren();
+
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 20;
+            cell.textContent = "Unable to load records: " + error.message;
+
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+
+            document.getElementById("recordCount").textContent =
+                "Failed to load records.";
+        }
+    }
+
+    function renderRecords() {
+        tableHead.replaceChildren();
+        tableBody.replaceChildren();
+
+        document.getElementById("recordsHeading").textContent =
+            currentTable + " Records";
+
+        document.getElementById("recordCount").textContent =
+            records.length + " record(s) found";
+
+        const definition = getSchema(currentTable);
+
+        const headerRow = document.createElement("tr");
+
+        definition.fields.forEach(column => {
+            const th = document.createElement("th");
+            th.textContent = column;
+            headerRow.appendChild(th);
+        });
+
+        const actionHeader = document.createElement("th");
+        actionHeader.textContent = "Actions";
+        headerRow.appendChild(actionHeader);
+
+        tableHead.appendChild(headerRow);
+
+        if (records.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = definition.fields.length + 1;
+            cell.textContent = "No records found.";
+
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+            return;
+        }
+
+        records.forEach(record => {
+            const row = document.createElement("tr");
+
+            definition.fields.forEach(column => {
+                const cell = document.createElement("td");
+                const value = getValue(record, column);
+
+                cell.textContent =
+                    value === null || value === undefined || value === ""
+                    ? "—"
+                    : String(value);
+
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            actionCell.appendChild(makeButton(
+                "View", "view",
+                () => viewRecord(record)
+            ));
+
+            actionCell.appendChild(makeButton(
+                "Edit", "edit",
+                () => editRecord(record)
+            ));
+
+            actionCell.appendChild(makeButton(
+                "Delete", "delete",
+                () => deleteRecord(record)
+            ));
+
+            row.appendChild(actionCell);
+            tableBody.appendChild(row);
+        });
+    }
+
+    function getKey(record) {
+        const definition = getSchema(currentTable);
+        const key = {};
+
+        definition.pk.forEach(column => {
+            key[column] = getValue(record, column);
+        });
+
+        return key;
+    }
+
+    function viewRecord(record) {
+        const details = document.getElementById("selectedDetails");
+        details.replaceChildren();
+
+        getSchema(currentTable).fields.forEach(column => {
+            const box = document.createElement("div");
+            box.className = "detail";
+
+            const heading = document.createElement("strong");
+            heading.textContent = column;
+
+            const value = document.createElement("span");
+            const data = getValue(record, column);
+
+            value.textContent =
+                data === null || data === undefined || data === ""
+                ? "—"
+                : String(data);
+
+            box.appendChild(heading);
+            box.appendChild(value);
+
+            details.appendChild(box);
+        });
+    }
+
+    function editRecord(record) {
+        editingKey = getKey(record);
+
+        createFormFields();
+
+        getSchema(currentTable).fields.forEach(column => {
+            const input = document.getElementById("field_" + column);
+
+            if (input) {
+                const value = getValue(record, column);
+                input.value = value == null ? "" : String(value);
+            }
+        });
+
+        document.getElementById("formHeading").textContent =
+            "Edit " + currentTable;
+
+        saveButton.textContent = "Update Record";
+
+        document.querySelector(".panel").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    recordForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (!currentTable) {
+            showMessage("Select a table first.", true);
+            return;
+        }
+
+        const definition = getSchema(currentTable);
+        const values = {};
+
+        for (const column of definition.fields) {
+            const input = document.getElementById("field_" + column);
+            const value = input.value.trim();
+
+            if (input.required && !value) {
+                showMessage(column + " is required.", true);
+                input.focus();
+                return;
+            }
+
+            /*
+             * Do not send blank auto-increment values during insertion.
+             * MySQL can generate them automatically.
+             */
+            if (
+                !editingKey &&
+                definition.auto.includes(column) &&
+                value === ""
+            ) {
+                continue;
+            }
+
+            values[column] = value === "" ? null : value;
+        }
+
+        saveButton.disabled = true;
+
+        try {
+            if (editingKey) {
+                const payload = {
+                    key: editingKey,
+                    values: values
+                };
+
+                await request(
+                    API + "/" + encodeURIComponent(currentTable),
+                    {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(payload)
+                    }
+                );
+
+                showMessage("Record updated successfully.");
+            } else {
+                await request(
+                    API + "/" + encodeURIComponent(currentTable),
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(values)
+                    }
+                );
+
+                showMessage("Record added successfully.");
+            }
+
+            editingKey = null;
+            createFormFields();
+            searchInput.value = "";
+
+            await loadRecords();
+        } catch (error) {
+            showMessage(
+                "Save failed. Check required fields and relationships. " +
+                error.message,
+                true
+            );
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
+
+    async function deleteRecord(record) {
+        const key = getKey(record);
+
+        const confirmed = confirm(
+            "Are you sure you want to delete this record from " +
+            currentTable + "?\n\n" +
+            "This operation may be blocked if other records reference it."
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            await request(
+                API + "/" + encodeURIComponent(currentTable),
+                {
+                    method: "DELETE",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(key)
+                }
+            );
+
+            showMessage("Delete request completed.");
+            await loadRecords();
+        } catch (error) {
+            showMessage(
+                "Delete failed. Related records may exist. " +
+                error.message,
+                true
+            );
+        }
+    }
+
+    tableSelect.addEventListener("change", async () => {
+        currentTable = tableSelect.value;
+        editingKey = null;
+        searchInput.value = "";
+
+        createFormFields();
+
+        document.getElementById("selectedDetails").replaceChildren();
+
+        if (currentTable) {
+            await loadRecords();
+        } else {
+            tableHead.replaceChildren();
+            tableBody.replaceChildren();
+            document.getElementById("recordCount").textContent =
+                "Select a table.";
+        }
+    });
+
+    document.getElementById("searchButton")
+        .addEventListener("click", loadRecords);
+
+    document.getElementById("showAllButton")
+        .addEventListener("click", async () => {
+            searchInput.value = "";
+            await loadRecords();
+        });
+
+    document.getElementById("clearButton")
+        .addEventListener("click", () => {
+            editingKey = null;
+            createFormFields();
+        });
+
+    searchInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            loadRecords();
+        }
+    });
+
+    loadTables();
+</script>
+
+</body>
+</html>

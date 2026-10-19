@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareBridge Healthcare System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #24445b;
+            min-height: 100vh;
+            background: #eaf7fa;
+        }
+
+        /* HEADER */
+        header {
+            min-height: 104px;
+            padding: 17px 15px 13px;
+            text-align: center;
+            color: white;
+            background: linear-gradient(
+                110deg,
+                #078d96,
+                #159fa6,
+                #078d96
+            );
+            box-shadow: 0 2px 8px rgba(0, 65, 75, 0.12);
+        }
+
+        header h1 {
+            font-size: clamp(25px, 3vw, 36px);
+            margin-bottom: 9px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        /* NAVIGATION */
+        nav {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 55px;
+            background: #075d65;
+        }
+
+        nav a {
+            position: relative;
+            color: white;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 600;
+            padding: 12px 4px;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: #b9ffff;
+        }
+
+        nav a:first-child::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 1px;
+            height: 3px;
+            background: white;
+        }
+
+        /* MAIN HOSPITAL BACKGROUND */
+        main {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            min-height: 714px;
+            padding: 83px 20px 80px;
+
+            background-color: #e8f6fa;
+            background-image:
+                linear-gradient(
+                    rgba(233, 248, 251, 0.18),
+                    rgba(233, 248, 251, 0.18)
+                ),
+                url("/images/hospital-background.jpg");
+
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        /* WELCOME */
+        .welcome {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            margin: 0 auto 43px;
+        }
+
+        .welcome h2 {
+            color: #078891;
+            font-size: clamp(30px, 4vw, 46px);
+            margin-bottom: 17px;
+            font-weight: 750;
+        }
+
+        .welcome p {
+            font-size: 21px;
+            line-height: 1.65;
+            color: #173f59;
+        }
+
+        /* SERVICES */
+        .services {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+            max-width: 1075px;
+            margin: 0 auto;
+        }
+
+        .card-link {
+            display: block;
+            min-width: 0;
+            color: inherit;
+            text-decoration: none;
+            border-radius: 15px;
+            outline-offset: 4px;
+        }
+
+        .card {
+            min-height: 330px;
+            height: 100%;
+            padding: 21px 18px 23px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.98);
+            border-bottom: 5px solid #08a0a6;
+            border-radius: 15px;
+            box-shadow: 0 8px 22px rgba(33, 91, 115, 0.18);
+
+            transition:
+                transform 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .card-link:nth-child(2) .card {
+            border-bottom-color: #349de6;
+        }
+
+        .card-link:nth-child(3) .card {
+            border-bottom-color: #a48aed;
+        }
+
+        .card-link:hover .card {
+            transform: translateY(-7px);
+            box-shadow: 0 15px 30px rgba(20, 79, 105, 0.25);
+        }
+
+        .card-link:focus-visible {
+            outline: 3px solid #087f8c;
+        }
+
+        /* ICON CIRCLES */
+        .icon {
+            width: 113px;
+            height: 113px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+            border-radius: 50%;
+            background: #e0f5f5;
+        }
+
+        .card-link:nth-child(2) .icon {
+            background: #dfedff;
+        }
+
+        .card-link:nth-child(3) .icon {
+            background: #eee8ff;
+        }
+
+        .icon svg {
+            width: 65px;
+            height: 65px;
+        }
+
+        /* CARD TEXT */
+        .card h3 {
+            color: #08747e;
+            font-size: 21px;
+            margin: 0 0 14px;
+            line-height: 1.35;
+        }
+
+        .card p {
+            color: #526a84;
+            font-size: 15.5px;
+            line-height: 1.65;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        /* OPEN BUTTON */
+        .open-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 13px;
+            min-width: 134px;
+            padding: 12px 23px;
+            color: white;
+            font-size: 15px;
+            border-radius: 28px;
+
+            background: linear-gradient(
+                110deg,
+                #078d96,
+                #0b9ea5
+            );
+
+            transition: background 0.2s;
+        }
+
+        .card-link:hover .open-button {
+            background: #05656d;
+        }
+
+        .arrow {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        /* BOTTOM WAVES */
+        .bottom-wave {
+            position: absolute;
+            z-index: 0;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 90px;
+            pointer-events: none;
+        }
+
+        /* FOOTER */
+        footer {
+            position: relative;
+            z-index: 2;
+            min-height: 64px;
+            padding: 18px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            background: #075d65;
+            font-size: 14px;
+        }
+
+        /* TABLET */
+        @media (max-width: 850px) {
+            main {
+                padding: 65px 20px 70px;
+            }
+
+            .services {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                max-width: 650px;
+            }
+
+            .card-link:last-child {
+                grid-column: 1 / -1;
+                max-width: 310px;
+                width: 100%;
+                justify-self: center;
+            }
+
+            .welcome p {
+                font-size: 18px;
+            }
+        }
+
+        /* MOBILE */
+        @media (max-width: 560px) {
+            header {
+                padding: 20px 12px;
+            }
+
+            header p {
+                font-size: 14px;
+            }
+
+            nav {
+                gap: 22px;
+            }
+
+            nav a {
+                font-size: 15px;
+            }
+
+            main {
+                padding: 50px 15px 60px;
+            }
+
+            .welcome {
+                margin-bottom: 30px;
+            }
+
+            .welcome h2 {
+                font-size: 30px;
+            }
+
+            .welcome p {
+                font-size: 16px;
+                line-height: 1.7;
+            }
+
+            .services {
+                grid-template-columns: 1fr;
+                max-width: 350px;
+                gap: 20px;
+            }
+
+            .card-link:last-child {
+                grid-column: auto;
+                max-width: none;
+            }
+
+            .card {
+                min-height: 300px;
+            }
+
+            .bottom-wave {
+                height: 50px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>CareBridge Healthcare System</h1>
+        <p>Connecting Patients, Doctors and Healthcare Services</p>
+    </header>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="#services">Services</a>
+        <a href="#about">About Us</a>
+    </nav>
+
+    <main>
+
+        <section class="welcome">
+            <h2>Welcome to CareBridge</h2>
+
+            <p>
+                Your healthcare management platform.<br>
+                Manage patient records, doctor information and hospital database<br>
+                tables in one integrated system.
+            </p>
+        </section>
+
+        <section class="services" id="services">
+
+            <!-- PATIENT MANAGEMENT -->
+            <a href="/patients.html"
+               class="card-link"
+               aria-label="Open Patient Management">
+
+                <div class="card">
+
+                    <div class="icon">
+                        <svg viewBox="0 0 100 100"
+                             xmlns="http://www.w3.org/2000/svg"
+                             aria-hidden="true">
+
+                            <circle cx="39" cy="27" r="17"
+                                    fill="#078f96"/>
+
+                            <path d="M10 82 C10 58 22 48 39 48
+                                     C55 48 65 58 65 72 L65 82 Z"
+                                  fill="#078f96"/>
+
+                            <circle cx="70" cy="68" r="23"
+                                    fill="#087c84"/>
+
+                            <path d="M70 55 V81 M57 68 H83"
+                                  stroke="white"
+                                  stroke-width="7"
+                                  stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <h3>Patient Management</h3>
+
+                    <p>
+                        Add, view, search, edit and delete
+                        patient information.
+                    </p>
+
+                    <span class="open-button">
+                        Open <span class="arrow">→</span>
+                    </span>
+
+                </div>
+            </a>
+
+            <!-- DOCTOR MANAGEMENT -->
+            <a href="/doctors.html"
+               class="card-link"
+               aria-label="Open Doctor Management">
+
+                <div class="card">
+
+                    <div class="icon">
+                        <svg viewBox="0 0 100 100"
+                             xmlns="http://www.w3.org/2000/svg"
+                             aria-hidden="true">
+
+                            <circle cx="50" cy="27" r="20"
+                                    fill="#2388d4"/>
+
+                            <path d="M29 25 Q32 7 50 9
+                                     Q69 9 72 26
+                                     L66 38 L61 24
+                                     Q48 31 34 23 Z"
+                                  fill="#1268ad"/>
+
+                            <path d="M14 87 Q15 56 35 52
+                                     L43 66 L50 59 L57 66
+                                     L65 52 Q85 56 86 87 Z"
+                                  fill="#2388d4"/>
+
+                            <path d="M41 56 L50 69 L59 56"
+                                  fill="none"
+                                  stroke="white"
+                                  stroke-width="4"/>
+
+                            <path d="M48 70 V81"
+                                  stroke="white"
+                                  stroke-width="4"/>
+
+                            <circle cx="50" cy="84" r="3"
+                                    fill="white"/>
+
+                            <path d="M27 67 V81 M73 67 V81"
+                                  stroke="white"
+                                  stroke-width="5"
+                                  stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <h3>Doctor Management</h3>
+
+                    <p>
+                        Add, view, search, edit and delete
+                        doctor information.
+                    </p>
+
+                    <span class="open-button">
+                        Open <span class="arrow">→</span>
+                    </span>
+
+                </div>
+            </a>
+
+            <!-- DYNAMIC MANAGEMENT -->
+            <a href="/management.html"
+               class="card-link"
+               aria-label="Open Dynamic Management">
+
+                <div class="card">
+
+                    <div class="icon">
+                        <svg viewBox="0 0 100 100"
+                             xmlns="http://www.w3.org/2000/svg"
+                             aria-hidden="true">
+
+                            <ellipse cx="43" cy="20" rx="30" ry="12"
+                                     fill="#6334b4"/>
+
+                            <path d="M13 20 V36
+                                     C13 43 27 48 43 48
+                                     C59 48 73 43 73 36 V20
+                                     C73 27 59 32 43 32
+                                     C27 32 13 27 13 20 Z"
+                                  fill="#6334b4"/>
+
+                            <path d="M13 42 V57
+                                     C13 64 27 69 43 69
+                                     C51 69 58 67 64 64
+                                     V49 C58 53 51 55 43 55
+                                     C27 55 13 50 13 42 Z"
+                                  fill="#6334b4"/>
+
+                            <circle cx="73" cy="70" r="20"
+                                    fill="#6334b4"/>
+
+                            <circle cx="73" cy="70" r="7"
+                                    fill="#eee8ff"/>
+
+                            <path d="M73 44 V49 M73 91 V96
+                                     M47 70 H52 M94 70 H99
+                                     M55 52 L59 56 M87 84 L91 88
+                                     M55 88 L59 84 M87 56 L91 52"
+                                  stroke="#6334b4"
+                                  stroke-width="5"
+                                  stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <h3>Dynamic Management</h3>
+
+                    <p>
+                        Select a database table to view records,
+                        add new records, search, edit and delete.
+                    </p>
+
+                    <span class="open-button">
+                        Open <span class="arrow">→</span>
+                    </span>
+
+                </div>
+            </a>
+
+        </section>
+
+        <!-- DECORATIVE WAVES -->
+        <svg class="bottom-wave"
+             viewBox="0 0 1440 100"
+             preserveAspectRatio="none"
+             aria-hidden="true">
+
+            <path d="M0 20 C180 75 240 105 450 85
+                     C720 60 850 25 1090 45
+                     C1250 58 1350 35 1440 5
+                     L1440 100 L0 100 Z"
+                  fill="#b8edf0"
+                  opacity="0.8"/>
+
+            <path d="M0 48 C180 95 270 110 480 88
+                     C730 65 880 43 1080 58
+                     C1260 72 1360 48 1440 25
+                     L1440 100 L0 100 Z"
+                  fill="#65c6cb"
+                  opacity="0.75"/>
+        </svg>
+
+    </main>
+
+    <footer id="about">
+        <p>CareBridge Healthcare System &nbsp; | &nbsp; 2026</p>
+    </footer>
+
+</body>
+</html>
