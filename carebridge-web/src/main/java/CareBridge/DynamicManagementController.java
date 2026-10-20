@@ -3,7 +3,10 @@ package CareBridge;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/management")
@@ -15,89 +18,179 @@ public class DynamicManagementController {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    private static final Map<String, List<String>> TABLES = Map.ofEntries(
-        Map.entry("APPOINTMENT", List.of(
-            "APPOINTMENT_ID", "P_ID", "STATUS",
-            "APPOINTMENT_DATE", "APPOINTMENT_TIME", "PURPOSE"
-        )),
-        Map.entry("BED", List.of(
-            "BED_NO", "BED_STATUS"
-        )),
-        Map.entry("BED_ALLOCATION", List.of(
-            "ALLOCATION_ID", "BED_NO", "ADMIT_DATE",
-            "DISCHARGE_DATE", "TIME", "P_ID", "ROOM_NO"
-        )),
-        Map.entry("BILL", List.of(
-            "BILL_ID", "CONSULTATION_CHARGE", "P_ID",
-            "MEDICINE_CHARGE", "ROOM_CHARGE",
-            "OTHER_CHARGES", "SURGERY_CHARGE", "TOTAL_AMOUNT"
-        )),
-        Map.entry("DEPARTMENT", List.of(
-            "DEPT_ID", "DEPT_NAME", "LOCATION", "PHONE"
-        )),
-        Map.entry("HOSPITAL", List.of(
-            "S_NO", "ADMIT_DATE", "ADMIT_TIME",
-            "BROUGHT_BY", "EMERGENCY_STATUS", "DISCHARGE_DATE"
-        )),
-        Map.entry("MEDICAL_REPORT", List.of(
-            "REPORT_ID", "SYMPTOMS", "DIAGNOSIS",
-            "TREATMENT", "DOCTOR_NOTE", "RECORD_DATA",
-            "P_ID", "D_ID"
-        )),
-        Map.entry("MEDICINE", List.of(
-            "MEDICINE_ID", "MEDICINE_NAME", "MANUFACTURE",
-            "MEDICINE_TYPE", "PRICE", "STOCK"
-        )),
-        Map.entry("PAYMENT", List.of(
-            "PAYMENT_ID", "PAYMENT_DATE",
-            "PAYMENT_STATUS", "AMOUNT"
-        )),
-        Map.entry("PRESCRIPTION", List.of(
-            "P_ID", "PRESCRIPTION_ID", "INSTRUCTION", "D_ID"
-        )),
-        Map.entry("PRESCRIPTION_ITEMS", List.of(
-            "DOSAGE", "FREQUENCY", "DURATION",
-            "QUANTITY", "PRESCRIPTION_ID", "MEDICINE_ID"
-        )),
-        Map.entry("ROOM", List.of(
-            "ROOM_STATUS", "DAILY_CHARGES", "FLOOR",
-            "TYPE", "ROOM_NO"
-        )),
-        Map.entry("STAFF", List.of(
-            "STAFF_ID", "NAME", "QUALIFICATION", "PHONE"
-        )),
-        Map.entry("SURGURY", List.of(
-            "SURGERY_ID", "NAME", "TYPE", "STATUS",
-            "COST", "P_ID", "D_ID", "DOCTOR_NOTE", "DATE"
-        )),
-        Map.entry("VISIT", List.of(
-            "visit_id", "p_id", "visit_date", "purpose", "d_id"
-        ))
-    );
+    /*
+     * Database table names and their actual column names.
+     * Patient and Doctor have separate controllers.
+     */
 
+    private static final Map<String, List<String>> TABLES =
+            createTableDefinitions();
+
+    private static Map<String, List<String>> createTableDefinitions() {
+
+        Map<String, List<String>> tables = new LinkedHashMap<>();
+
+        tables.put("appointment", List.of(
+                "APPOINTMENT_ID",
+                "P_ID",
+                "STATUS",
+                "APPOINTMENT_DATE",
+                "APPOINTMENT_TIME",
+                "PURPOSE"
+        ));
+
+        tables.put("bed", List.of(
+                "BED_NO",
+                "BED_STATUS"
+        ));
+
+        tables.put("bed_allocation", List.of(
+                "ALLOCATION_ID",
+                "BED_NO",
+                "ADMIT_DATE",
+                "DISCHARGE_DATE",
+                "TIME",
+                "P_ID",
+                "ROOM_NO"
+        ));
+
+        tables.put("bill", List.of(
+                "BILL_ID",
+                "CONSULTATION_CHARGE",
+                "P_ID",
+                "MEDICINE_CHARGE",
+                "ROOM_CHARGE",
+                "OTHER_CHARGES",
+                "SURGERY_CHARGE",
+                "TOTAL_AMOUNT"
+        ));
+
+        tables.put("department", List.of(
+                "DEPT_ID",
+                "DEPT_NAME",
+                "LOCATION",
+                "PHONE"
+        ));
+
+        tables.put("hospital", List.of(
+                "S_NO",
+                "ADMIT_DATE",
+                "ADMIT_TIME",
+                "BROUGHT_BY",
+                "EMERGENCY_STATUS",
+                "DISCHARGE_DATE"
+        ));
+
+        tables.put("medical_report", List.of(
+                "REPORT_ID",
+                "SYMPTOMS",
+                "DIAGNOSIS",
+                "TREATMENT",
+                "DOCTOR_NOTE",
+                "RECORD_DATA",
+                "P_ID",
+                "D_ID"
+        ));
+
+        tables.put("medicine", List.of(
+                "MEDICINE_ID",
+                "MEDICINE_NAME",
+                "MANUFACTURE",
+                "MEDICINE_TYPE",
+                "PRICE",
+                "STOCK"
+        ));
+
+        tables.put("payment", List.of(
+                "PAYMENT_ID",
+                "PAYMENT_DATE",
+                "PAYMENT_STATUS",
+                "AMOUNT"
+        ));
+
+        tables.put("prescription", List.of(
+                "P_ID",
+                "PRESCRIPTION_ID",
+                "INSTRUCTION",
+                "D_ID"
+        ));
+
+        tables.put("prescription_items", List.of(
+                "DOSAGE",
+                "FREQUENCY",
+                "DURATION",
+                "QUANTITY",
+                "PRESCRIPTION_ID",
+                "MEDICINE_ID"
+        ));
+
+        tables.put("room", List.of(
+                "ROOM_STATUS",
+                "DAILY_CHARGES",
+                "FLOOR",
+                "TYPE",
+                "ROOM_NO"
+        ));
+
+        tables.put("staff", List.of(
+                "STAFF_ID",
+                "NAME",
+                "QUALIFICATION",
+                "PHONE"
+        ));
+
+        tables.put("surgury", List.of(
+                "SURGERY_ID",
+                "NAME",
+                "TYPE",
+                "STATUS",
+                "COST",
+                "P_ID",
+                "D_ID",
+                "DOCTOR_NOTE",
+                "DATE"
+        ));
+
+        tables.put("visit", List.of(
+                "visit_id",
+                "p_id",
+                "visit_date",
+                "purpose",
+                "d_id"
+        ));
+
+        return tables;
+    }
+
+    // 1. Get all supported table names
     @GetMapping("/tables")
     public List<String> getTables() {
         return new ArrayList<>(TABLES.keySet());
     }
 
+    // 2. Get records from a selected table, with optional search
     @GetMapping("/{table}")
     public List<Map<String, Object>> getRecords(
             @PathVariable String table,
             @RequestParam(required = false) String search) {
 
         String tableName = getAllowedTable(table);
+
         List<String> columns = TABLES.get(tableName);
 
-        StringBuilder sql = new StringBuilder("SELECT * FROM `")
-                .append(tableName)
-                .append("`");
+        StringBuilder sql = new StringBuilder(
+                "SELECT * FROM `" + tableName + "`"
+        );
 
-        List<Object> params = new ArrayList<>();
+        List<Object> parameters = new ArrayList<>();
 
+        // Search across the known columns
         if (search != null && !search.isBlank()) {
+
             sql.append(" WHERE ");
 
             for (int i = 0; i < columns.size(); i++) {
+
                 if (i > 0) {
                     sql.append(" OR ");
                 }
@@ -105,23 +198,32 @@ public class DynamicManagementController {
                 sql.append("CAST(`")
                    .append(columns.get(i))
                    .append("` AS CHAR) LIKE ?");
-                
-                params.add("%" + search.trim() + "%");
+
+                parameters.add("%" + search.trim() + "%");
             }
         }
 
         sql.append(" LIMIT 500");
 
-        return jdbcTemplate.queryForList(sql.toString(), params.toArray());
+        return jdbcTemplate.queryForList(
+                sql.toString(),
+                parameters.toArray()
+        );
     }
 
-    // Read-only API: POST, PUT and DELETE endpoints are intentionally not defined.
+    // Read-only API: no POST, PUT or DELETE endpoints.
 
+    // 3. Allow only the table names defined above
     private String getAllowedTable(String table) {
-        return TABLES.keySet().stream()
-                .filter(t -> t.equalsIgnoreCase(table))
+
+        return TABLES.keySet()
+                .stream()
+                .filter(name -> name.equalsIgnoreCase(table))
                 .findFirst()
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Table not allowed."));
+                        new IllegalArgumentException(
+                                "Table not allowed: " + table
+                        )
+                );
     }
 }
