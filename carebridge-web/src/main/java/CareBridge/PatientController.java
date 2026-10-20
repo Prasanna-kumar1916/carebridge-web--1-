@@ -16,14 +16,14 @@ public class PatientController {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    // 1. View all patients
+    // 1. Get all patients
     @GetMapping
     public List<Map<String, Object>> getPatients() {
 
         String sql = """
             SELECT P_ID, NAME, D_O_B, GENDER,
                    PHONE, BLOOD_GROUP, ADDRESS
-            FROM PATIENT
+            FROM patient
             ORDER BY P_ID
             """;
 
@@ -38,7 +38,7 @@ public class PatientController {
         String sql = """
             SELECT P_ID, NAME, D_O_B, GENDER,
                    PHONE, BLOOD_GROUP, ADDRESS
-            FROM PATIENT
+            FROM patient
             WHERE P_ID LIKE ? OR NAME LIKE ?
             ORDER BY P_ID
             """;
@@ -46,10 +46,13 @@ public class PatientController {
         String searchValue = "%" + query.trim() + "%";
 
         return jdbcTemplate.queryForList(
-                sql, searchValue, searchValue);
+                sql,
+                searchValue,
+                searchValue
+        );
     }
 
-    // 3. Select one patient by ID
+    // 3. Get patient by ID
     @GetMapping("/{id}")
     public List<Map<String, Object>> getPatientById(
             @PathVariable String id) {
@@ -57,26 +60,28 @@ public class PatientController {
         String sql = """
             SELECT P_ID, NAME, D_O_B, GENDER,
                    PHONE, BLOOD_GROUP, ADDRESS
-            FROM PATIENT
+            FROM patient
             WHERE P_ID = ?
             """;
 
         return jdbcTemplate.queryForList(sql, id);
     }
 
-    // 4. Add a patient
+    // 4. Add a new patient
     @PostMapping
-    public String addPatient(@RequestBody Map<String, String> patient) {
+    public String addPatient(
+            @RequestBody Map<String, String> patientData) {
 
-        String id = patient.get("P_ID");
+        String id = patientData.get("P_ID");
 
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException(
-                    "Patient ID is required.");
+                    "Patient ID is required."
+            );
         }
 
         String sql = """
-            INSERT INTO PATIENT
+            INSERT INTO patient
             (P_ID, NAME, D_O_B, GENDER, PHONE, BLOOD_GROUP, ADDRESS)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """;
@@ -84,25 +89,25 @@ public class PatientController {
         jdbcTemplate.update(
                 sql,
                 id.trim(),
-                patient.get("NAME"),
-                patient.get("D_O_B"),
-                patient.get("GENDER"),
-                patient.get("PHONE"),
-                patient.get("BLOOD_GROUP"),
-                patient.get("ADDRESS")
+                patientData.get("NAME"),
+                patientData.get("D_O_B"),
+                patientData.get("GENDER"),
+                patientData.get("PHONE"),
+                patientData.get("BLOOD_GROUP"),
+                patientData.get("ADDRESS")
         );
 
         return "Patient added successfully.";
     }
 
-    // 5. Edit an existing patient
+    // 5. Update an existing patient
     @PutMapping("/{id}")
     public String updatePatient(
             @PathVariable String id,
-            @RequestBody Map<String, String> patient) {
+            @RequestBody Map<String, String> patientData) {
 
         String sql = """
-            UPDATE PATIENT
+            UPDATE patient
             SET NAME = ?,
                 D_O_B = ?,
                 GENDER = ?,
@@ -114,18 +119,19 @@ public class PatientController {
 
         int rows = jdbcTemplate.update(
                 sql,
-                patient.get("NAME"),
-                patient.get("D_O_B"),
-                patient.get("GENDER"),
-                patient.get("PHONE"),
-                patient.get("BLOOD_GROUP"),
-                patient.get("ADDRESS"),
+                patientData.get("NAME"),
+                patientData.get("D_O_B"),
+                patientData.get("GENDER"),
+                patientData.get("PHONE"),
+                patientData.get("BLOOD_GROUP"),
+                patientData.get("ADDRESS"),
                 id
         );
 
         if (rows == 0) {
             throw new IllegalArgumentException(
-                    "Patient not found.");
+                    "Patient not found."
+            );
         }
 
         return "Patient updated successfully.";
@@ -135,13 +141,17 @@ public class PatientController {
     @DeleteMapping("/{id}")
     public String deletePatient(@PathVariable String id) {
 
-        String sql = "DELETE FROM PATIENT WHERE P_ID = ?";
+        String sql = """
+            DELETE FROM patient
+            WHERE P_ID = ?
+            """;
 
         int rows = jdbcTemplate.update(sql, id);
 
         if (rows == 0) {
             throw new IllegalArgumentException(
-                    "Patient not found.");
+                    "Patient not found."
+            );
         }
 
         return "Patient deleted successfully.";
