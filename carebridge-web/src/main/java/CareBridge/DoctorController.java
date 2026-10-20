@@ -22,7 +22,7 @@ public class DoctorController {
 
         String sql = """
             SELECT D_ID, NAME, PHONE, QUALIFICATION, EXPERIENCE
-            FROM DOCTOR
+            FROM doctor
             ORDER BY D_ID
             """;
 
@@ -36,7 +36,7 @@ public class DoctorController {
 
         String sql = """
             SELECT D_ID, NAME, PHONE, QUALIFICATION, EXPERIENCE
-            FROM DOCTOR
+            FROM doctor
             WHERE D_ID LIKE ? OR NAME LIKE ?
             ORDER BY D_ID
             """;
@@ -47,14 +47,14 @@ public class DoctorController {
                 sql, searchValue, searchValue);
     }
 
-    // 3. Get one doctor
+    // 3. Get one doctor by ID
     @GetMapping("/{id}")
     public List<Map<String, Object>> getDoctorById(
             @PathVariable String id) {
 
         String sql = """
             SELECT D_ID, NAME, PHONE, QUALIFICATION, EXPERIENCE
-            FROM DOCTOR
+            FROM doctor
             WHERE D_ID = ?
             """;
 
@@ -63,9 +63,10 @@ public class DoctorController {
 
     // 4. Add doctor
     @PostMapping
-    public String addDoctor(@RequestBody Map<String, String> doctor) {
+    public String addDoctor(
+            @RequestBody Map<String, String> doctorData) {
 
-        String id = doctor.get("D_ID");
+        String id = doctorData.get("D_ID");
 
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException(
@@ -73,7 +74,7 @@ public class DoctorController {
         }
 
         String sql = """
-            INSERT INTO DOCTOR
+            INSERT INTO doctor
             (D_ID, NAME, PHONE, QUALIFICATION, EXPERIENCE)
             VALUES (?, ?, ?, ?, ?)
             """;
@@ -81,10 +82,10 @@ public class DoctorController {
         jdbcTemplate.update(
                 sql,
                 id.trim(),
-                doctor.get("NAME"),
-                doctor.get("PHONE"),
-                doctor.get("QUALIFICATION"),
-                doctor.get("EXPERIENCE")
+                doctorData.get("NAME"),
+                doctorData.get("PHONE"),
+                doctorData.get("QUALIFICATION"),
+                doctorData.get("EXPERIENCE")
         );
 
         return "Doctor added successfully.";
@@ -94,10 +95,10 @@ public class DoctorController {
     @PutMapping("/{id}")
     public String updateDoctor(
             @PathVariable String id,
-            @RequestBody Map<String, String> doctor) {
+            @RequestBody Map<String, String> doctorData) {
 
         String sql = """
-            UPDATE DOCTOR
+            UPDATE doctor
             SET NAME = ?,
                 PHONE = ?,
                 QUALIFICATION = ?,
@@ -107,10 +108,10 @@ public class DoctorController {
 
         int rows = jdbcTemplate.update(
                 sql,
-                doctor.get("NAME"),
-                doctor.get("PHONE"),
-                doctor.get("QUALIFICATION"),
-                doctor.get("EXPERIENCE"),
+                doctorData.get("NAME"),
+                doctorData.get("PHONE"),
+                doctorData.get("QUALIFICATION"),
+                doctorData.get("EXPERIENCE"),
                 id
         );
 
@@ -126,7 +127,10 @@ public class DoctorController {
     @DeleteMapping("/{id}")
     public String deleteDoctor(@PathVariable String id) {
 
-        String sql = "DELETE FROM DOCTOR WHERE D_ID = ?";
+        String sql = """
+            DELETE FROM doctor
+            WHERE D_ID = ?
+            """;
 
         int rows = jdbcTemplate.update(sql, id);
 
