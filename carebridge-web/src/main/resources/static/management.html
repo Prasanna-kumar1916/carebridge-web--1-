@@ -3,13 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>CareBridge - Dynamic Management</title>
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -19,35 +16,27 @@
             color: #1e293b;
         }
 
-        .container {
-            max-width: 1250px;
-            margin: auto;
-        }
+        .container { max-width: 1250px; margin: auto; }
 
         header {
             background: #0f766e;
             color: white;
             padding: 24px;
-            border-radius: 12px;
+            border-radius: 10px;
             margin-bottom: 20px;
         }
 
-        header h1 {
-            margin-top: 0;
-        }
+        header h1 { margin-top: 0; }
 
         .panel {
             background: white;
             padding: 22px;
             margin-bottom: 20px;
-            border-radius: 12px;
+            border-radius: 10px;
             box-shadow: 0 2px 8px #0000000d;
         }
 
-        h2 {
-            color: #0f766e;
-            margin-top: 0;
-        }
+        h2 { color: #0f766e; margin-top: 0; }
 
         label {
             display: block;
@@ -55,8 +44,7 @@
             margin-bottom: 6px;
         }
 
-        select,
-        input {
+        input, select, textarea {
             width: 100%;
             padding: 11px;
             border: 1px solid #cbd5e1;
@@ -65,11 +53,7 @@
             background: white;
         }
 
-        input:focus,
-        select:focus {
-            outline: 2px solid #99f6e4;
-            border-color: #0f766e;
-        }
+        textarea { min-height: 80px; resize: vertical; }
 
         button {
             padding: 10px 14px;
@@ -79,41 +63,24 @@
             cursor: pointer;
         }
 
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+        button:disabled { opacity: .6; cursor: not-allowed; }
 
-        .primary {
-            background: #0f766e;
-            color: white;
-        }
+        .primary { background: #0f766e; color: white; }
+        .secondary { background: #e2e8f0; color: #1e293b; }
+        .view { background: #dcfce7; color: #166534; }
+        .edit { background: #dbeafe; color: #1d4ed8; }
+        .delete { background: #fee2e2; color: #991b1b; }
 
-        .secondary {
-            background: #e2e8f0;
-            color: #1e293b;
-        }
-
-        .view {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .search-row {
+        .search-row, .actions {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
             margin: 15px 0;
         }
 
-        .search-row input {
-            flex: 1;
-            min-width: 200px;
-        }
+        .search-row input { flex: 1; min-width: 180px; }
 
-        .table-wrap {
-            overflow-x: auto;
-        }
+        .table-wrap { overflow-x: auto; }
 
         table {
             width: 100%;
@@ -121,22 +88,17 @@
             min-width: 850px;
         }
 
-        th,
-        td {
+        th, td {
             text-align: left;
             padding: 12px;
             border-bottom: 1px solid #e2e8f0;
             vertical-align: top;
         }
 
-        th {
-            background: #ccfbf1;
-            color: #134e4a;
-        }
+        th { background: #ccfbf1; color: #134e4a; }
+        td { overflow-wrap: anywhere; }
 
-        td {
-            overflow-wrap: anywhere;
-        }
+        .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
         .message {
             display: none;
@@ -146,26 +108,15 @@
             overflow-wrap: anywhere;
         }
 
-        .success {
-            display: block;
-            background: #dcfce7;
-            color: #166534;
-        }
+        .success { display: block; background: #dcfce7; color: #166534; }
+        .error { display: block; background: #fee2e2; color: #991b1b; }
+        .muted { color: #64748b; }
+        .hidden { display: none !important; }
 
-        .error {
-            display: block;
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .muted {
-            color: #64748b;
-        }
-
-        .detail-grid {
+        .form-grid, .detail-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
+            gap: 14px;
         }
 
         .detail {
@@ -175,36 +126,17 @@
             overflow-wrap: anywhere;
         }
 
-        .detail strong {
-            display: block;
-            margin-bottom: 6px;
-        }
-
-        .actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 16px;
-        }
+        .detail strong { display: block; margin-bottom: 6px; }
 
         @media (max-width: 600px) {
-            body {
-                padding: 10px;
-            }
-
-            .panel {
-                padding: 15px;
-            }
-
-            .detail-grid {
-                grid-template-columns: 1fr;
-            }
+            body { padding: 10px; }
+            .panel { padding: 15px; }
+            .form-grid, .detail-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 
 <body>
-
 <div class="container">
 
     <header>
@@ -212,94 +144,66 @@
         <p>Dynamic Database Management</p>
     </header>
 
-    <div id="message"
-         class="message"
-         role="status"
-         aria-live="polite"></div>
+    <div id="message" class="message" role="status" aria-live="polite"></div>
 
     <section class="panel">
         <h2>Select Table</h2>
-
         <label for="tableSelect">Choose a database table</label>
-
         <select id="tableSelect">
             <option value="">Loading tables...</option>
         </select>
-
-        <p class="muted">
-            Select a table to view its records.
-        </p>
+        <p class="muted">Select a table to view and manage its records.</p>
     </section>
 
     <section class="panel">
         <h2 id="recordsHeading">Records</h2>
 
         <div class="search-row">
-            <input type="search"
-                   id="searchInput"
-                   placeholder="Search records"
-                   aria-label="Search records">
+            <input id="searchInput" type="search" placeholder="Search records">
 
-            <button type="button"
-                    id="searchButton"
-                    class="primary">
-                Search
-            </button>
-
-            <button type="button"
-                    id="showAllButton"
-                    class="secondary">
-                Show All
-            </button>
+            <button type="button" id="searchButton" class="primary">Search</button>
+            <button type="button" id="showAllButton" class="secondary">Show All</button>
+            <button type="button" id="addRecordButton" class="primary">+ Add Record</button>
         </div>
 
-        <p id="recordCount" class="muted">
-            Select a table.
-        </p>
+        <p id="recordCount" class="muted">Select a table.</p>
 
         <div class="table-wrap">
             <table>
                 <thead id="tableHead"></thead>
-
                 <tbody id="tableBody">
-                    <tr>
-                        <td>Select a table to begin.</td>
-                    </tr>
+                    <tr><td>Select a table to begin.</td></tr>
                 </tbody>
             </table>
         </div>
     </section>
 
+    <section class="panel hidden" id="recordFormPanel">
+        <h2 id="recordFormHeading">Add Record</h2>
+        <p id="recordFormHelp" class="muted"></p>
+
+        <form id="recordForm">
+            <div id="recordFormFields" class="form-grid"></div>
+
+            <div class="actions">
+                <button type="submit" id="saveRecordButton" class="primary">Save Record</button>
+                <button type="button" id="cancelFormButton" class="secondary">Cancel</button>
+            </div>
+        </form>
+    </section>
+
     <section class="panel">
         <h2>Selected Record</h2>
-
         <div id="selectedDetails" class="detail-grid">
-            <p class="muted">
-                Select View to see complete record details.
-            </p>
+            <p class="muted">Select View to see record details.</p>
         </div>
     </section>
 
     <div class="actions">
-        <button type="button"
-                class="secondary"
-                onclick="location.href='/'">
-            Back to Home
-        </button>
-
-        <button type="button"
-                class="secondary"
-                onclick="location.href='/patients.html'">
-            Patient Management
-        </button>
-
-        <button type="button"
-                class="secondary"
-                onclick="location.href='/doctors.html'">
-            Doctor Management
-        </button>
+        <button type="button" class="secondary" onclick="location.href='/'">Back to Home</button>
+        <button type="button" class="secondary" onclick="location.href='/patients.html'">Patient Management</button>
+        <button type="button" class="secondary" onclick="location.href='/doctors.html'">Doctor Management</button>
     </div>
-
 </div>
 
 <script>
@@ -307,266 +211,132 @@
 
 const API = "/api/management";
 
-const tableSelect = document.getElementById("tableSelect");
-const tableHead = document.getElementById("tableHead");
-const tableBody = document.getElementById("tableBody");
-const searchInput = document.getElementById("searchInput");
-const messageBox = document.getElementById("message");
-const recordCount = document.getElementById("recordCount");
-const recordsHeading = document.getElementById("recordsHeading");
-const selectedDetails = document.getElementById("selectedDetails");
+const $ = id => document.getElementById(id);
+
+const tableSelect = $("tableSelect");
+const tableHead = $("tableHead");
+const tableBody = $("tableBody");
+const searchInput = $("searchInput");
+const messageBox = $("message");
+const recordCount = $("recordCount");
+const recordsHeading = $("recordsHeading");
+const selectedDetails = $("selectedDetails");
+const recordFormPanel = $("recordFormPanel");
+const recordForm = $("recordForm");
+const recordFormFields = $("recordFormFields");
+const recordFormHeading = $("recordFormHeading");
+const recordFormHelp = $("recordFormHelp");
+const saveRecordButton = $("saveRecordButton");
 
 let currentTable = "";
 let records = [];
-let messageTimer = null;
+let formMode = "add";
+let editingRecord = null;
+let messageTimer;
 
-/*
- * Table names are normalized to uppercase before looking
- * up their definitions.
- *
- * Backend may return names such as "appointment", while
- * this schema uses "APPOINTMENT".
- */
 const schema = {
-    APPOINTMENT: [
-        "APPOINTMENT_ID",
-        "P_ID",
-        "STATUS",
-        "APPOINTMENT_DATE",
-        "APPOINTMENT_TIME",
-        "PURPOSE"
-    ],
+    appointment: ["APPOINTMENT_ID","P_ID","STATUS","APPOINTMENT_DATE","APPOINTMENT_TIME","PURPOSE"],
+    bed: ["BED_NO","BED_STATUS"],
+    bed_allocation: ["ALLOCATION_ID","BED_NO","ADMIT_DATE","DISCHARGE_DATE","TIME","P_ID","ROOM_NO"],
+    bill: ["BILL_ID","CONSULTATION_CHARGE","P_ID","MEDICINE_CHARGE","ROOM_CHARGE","OTHER_CHARGES","SURGERY_CHARGE","TOTAL_AMOUNT"],
+    department: ["DEPT_ID","DEPT_NAME","LOCATION","PHONE"],
+    hospital: ["S_NO","ADMIT_DATE","ADMIT_TIME","BROUGHT_BY","EMERGENCY_STATUS","DISCHARGE_DATE"],
+    medical_report: ["REPORT_ID","SYMPTOMS","DIAGNOSIS","TREATMENT","DOCTOR_NOTE","RECORD_DATA","P_ID","D_ID"],
+    medicine: ["MEDICINE_ID","MEDICINE_NAME","MANUFACTURE","MEDICINE_TYPE","PRICE","STOCK"],
+    payment: ["PAYMENT_ID","PAYMENT_DATE","PAYMENT_STATUS","AMOUNT"],
+    prescription: ["P_ID","PRESCRIPTION_ID","INSTRUCTION","D_ID"],
+    prescription_items: ["DOSAGE","FREQUENCY","DURATION","QUANTITY","PRESCRIPTION_ID","MEDICINE_ID"],
+    room: ["ROOM_STATUS","DAILY_CHARGES","FLOOR","TYPE","ROOM_NO"],
+    staff: ["STAFF_ID","NAME","QUALIFICATION","PHONE"],
+    surgury: ["SURGERY_ID","NAME","TYPE","STATUS","COST","P_ID","D_ID","DOCTOR_NOTE","DATE"],
+    visit: ["visit_id","p_id","visit_date","purpose","d_id"]
+};
 
-    BED: [
-        "BED_NO",
-        "BED_STATUS"
-    ],
-
-    BED_ALLOCATION: [
-        "ALLOCATION_ID",
-        "BED_NO",
-        "ADMIT_DATE",
-        "DISCHARGE_DATE",
-        "TIME",
-        "P_ID",
-        "ROOM_NO"
-    ],
-
-    BILL: [
-        "BILL_ID",
-        "CONSULTATION_CHARGE",
-        "P_ID",
-        "MEDICINE_CHARGE",
-        "ROOM_CHARGE",
-        "OTHER_CHARGES",
-        "SURGERY_CHARGE",
-        "TOTAL_AMOUNT"
-    ],
-
-    DEPARTMENT: [
-        "DEPT_ID",
-        "DEPT_NAME",
-        "LOCATION",
-        "PHONE"
-    ],
-
-    HOSPITAL: [
-        "S_NO",
-        "ADMIT_DATE",
-        "ADMIT_TIME",
-        "BROUGHT_BY",
-        "EMERGENCY_STATUS",
-        "DISCHARGE_DATE"
-    ],
-
-    MEDICAL_REPORT: [
-        "REPORT_ID",
-        "SYMPTOMS",
-        "DIAGNOSIS",
-        "TREATMENT",
-        "DOCTOR_NOTE",
-        "RECORD_DATA",
-        "P_ID",
-        "D_ID"
-    ],
-
-    MEDICINE: [
-        "MEDICINE_ID",
-        "MEDICINE_NAME",
-        "MANUFACTURE",
-        "MEDICINE_TYPE",
-        "PRICE",
-        "STOCK"
-    ],
-
-    PAYMENT: [
-        "PAYMENT_ID",
-        "PAYMENT_DATE",
-        "PAYMENT_STATUS",
-        "AMOUNT"
-    ],
-
-    PRESCRIPTION: [
-        "P_ID",
-        "PRESCRIPTION_ID",
-        "INSTRUCTION",
-        "D_ID"
-    ],
-
-    PRESCRIPTION_ITEMS: [
-        "DOSAGE",
-        "FREQUENCY",
-        "DURATION",
-        "QUANTITY",
-        "PRESCRIPTION_ID",
-        "MEDICINE_ID"
-    ],
-
-    ROOM: [
-        "ROOM_STATUS",
-        "DAILY_CHARGES",
-        "FLOOR",
-        "TYPE",
-        "ROOM_NO"
-    ],
-
-    STAFF: [
-        "STAFF_ID",
-        "NAME",
-        "QUALIFICATION",
-        "PHONE"
-    ],
-
-    SURGURY: [
-        "SURGERY_ID",
-        "NAME",
-        "TYPE",
-        "STATUS",
-        "COST",
-        "P_ID",
-        "D_ID",
-        "DOCTOR_NOTE",
-        "DATE"
-    ],
-
-    VISIT: [
-        "visit_id",
-        "p_id",
-        "visit_date",
-        "purpose",
-        "d_id"
-    ]
+const primaryKeys = {
+    appointment: ["APPOINTMENT_ID"],
+    bed: ["BED_NO"],
+    bed_allocation: ["ALLOCATION_ID"],
+    bill: ["BILL_ID"],
+    department: ["DEPT_ID"],
+    hospital: ["S_NO"],
+    medical_report: ["REPORT_ID"],
+    medicine: ["MEDICINE_ID"],
+    payment: ["PAYMENT_ID"],
+    prescription: ["PRESCRIPTION_ID"],
+    prescription_items: ["PRESCRIPTION_ID","MEDICINE_ID"],
+    room: ["ROOM_NO"],
+    staff: ["STAFF_ID"],
+    surgury: ["SURGERY_ID"],
+    visit: ["visit_id"]
 };
 
 function showMessage(text, isError = false) {
     messageBox.textContent = text;
+    messageBox.className = "message " + (isError ? "error" : "success");
 
-    messageBox.className =
-        "message " + (isError ? "error" : "success");
-
-    if (messageTimer) {
-        clearTimeout(messageTimer);
-    }
-
+    clearTimeout(messageTimer);
     messageTimer = setTimeout(() => {
         messageBox.className = "message";
         messageBox.textContent = "";
     }, 7000);
 }
 
-/*
- * Reads a JSON response and displays useful HTTP errors.
- */
-async function request(url) {
+async function request(url, options = {}) {
     const response = await fetch(url, {
+        ...options,
         headers: {
-            "Accept": "application/json"
+            "Accept": "application/json",
+            ...(options.body ? {"Content-Type": "application/json"} : {}),
+            ...(options.headers || {})
         }
     });
 
-    const responseText = await response.text();
+    const text = await response.text();
 
     if (!response.ok) {
-        throw new Error(
-            "HTTP " + response.status +
-            (responseText ? ": " + responseText : "")
-        );
+        let detail = text;
+        try {
+            const data = JSON.parse(text);
+            detail = data.message || data.error || text;
+        } catch (_) {}
+
+        throw new Error("HTTP " + response.status + (detail ? ": " + detail : ""));
     }
 
-    if (!responseText.trim()) {
-        return null;
-    }
+    if (!text.trim()) return null;
 
     try {
-        return JSON.parse(responseText);
+        return JSON.parse(text);
     } catch (_) {
-        throw new Error(
-            "The server returned invalid JSON. Check the backend response."
-        );
+        throw new Error("The server returned invalid JSON.");
     }
 }
 
-/*
- * Normalize the table name so lowercase backend names
- * match uppercase schema keys.
- */
 function getSchema(table) {
-    if (typeof table !== "string" || !table.trim()) {
-        return null;
-    }
-
-    const normalizedTable = table.trim().toUpperCase();
-
-    return schema[normalizedTable] || null;
+    return schema[String(table || "").toLowerCase()] || null;
 }
 
-/*
- * Safely retrieve a column value without depending on
- * the capitalization used in the JSON response.
- */
 function getValue(record, column) {
-    if (
-        record === null ||
-        typeof record !== "object" ||
-        Array.isArray(record)
-    ) {
-        return null;
-    }
+    if (!record || typeof record !== "object") return null;
 
-    if (
-        Object.prototype.hasOwnProperty.call(record, column)
-    ) {
-        return record[column];
-    }
-
-    const actualKey = Object.keys(record).find(
-        key => key.toLowerCase() === column.toLowerCase()
+    const key = Object.keys(record).find(
+        name => name.toLowerCase() === column.toLowerCase()
     );
 
-    return actualKey === undefined ? null : record[actualKey];
+    return key === undefined ? null : record[key];
 }
 
 function displayValue(value) {
-    if (value === null || value === undefined || value === "") {
-        return "—";
-    }
-
-    if (typeof value === "object") {
-        return JSON.stringify(value);
-    }
-
-    return String(value);
+    if (value === null || value === undefined || value === "") return "—";
+    return typeof value === "object" ? JSON.stringify(value) : String(value);
 }
 
 function makeButton(label, css, handler) {
     const button = document.createElement("button");
-
     button.type = "button";
     button.textContent = label;
     button.className = css;
-
     button.addEventListener("click", handler);
-
     return button;
 }
 
@@ -576,79 +346,36 @@ function showTableMessage(text) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
 
-    cell.colSpan = 20;
+    cell.colSpan = 30;
     cell.textContent = text;
 
     row.appendChild(cell);
     tableBody.appendChild(row);
 }
 
-/*
- * Load available table names from the backend.
- */
 async function loadTables() {
     tableSelect.disabled = true;
-    tableSelect.replaceChildren();
-
-    const loadingOption = document.createElement("option");
-    loadingOption.value = "";
-    loadingOption.textContent = "Loading tables...";
-
-    tableSelect.appendChild(loadingOption);
 
     try {
-        const data = await request(API + "/tables");
+        const tables = await request(API + "/tables");
 
-        if (!Array.isArray(data)) {
-            throw new Error(
-                "Expected a JSON array from /api/management/tables."
-            );
+        if (!Array.isArray(tables)) {
+            throw new Error("Table list is not a JSON array.");
         }
 
         tableSelect.replaceChildren();
 
-        const firstOption = document.createElement("option");
-        firstOption.value = "";
-        firstOption.textContent = "-- Select Table --";
+        const first = document.createElement("option");
+        first.value = "";
+        first.textContent = "-- Select Table --";
+        tableSelect.appendChild(first);
 
-        tableSelect.appendChild(firstOption);
-
-        const supportedTables = [];
-        const unsupportedTables = [];
-
-        data.forEach(item => {
-            if (typeof item !== "string" || !item.trim()) {
-                return;
-            }
-
-            const tableName = item.trim();
+        tables.forEach(name => {
             const option = document.createElement("option");
-
-            option.value = tableName;
-            option.textContent = tableName;
-
+            option.value = name;
+            option.textContent = name;
             tableSelect.appendChild(option);
-
-            if (getSchema(tableName)) {
-                supportedTables.push(tableName);
-            } else {
-                unsupportedTables.push(tableName);
-            }
         });
-
-        if (supportedTables.length === 0) {
-            showMessage(
-                "The backend did not return any supported table names. " +
-                "Check DynamicManagementController.java.",
-                true
-            );
-        } else if (unsupportedTables.length > 0) {
-            showMessage(
-                "Some tables do not have a frontend schema: " +
-                unsupportedTables.join(", "),
-                true
-            );
-        }
 
     } catch (error) {
         tableSelect.replaceChildren();
@@ -656,48 +383,30 @@ async function loadTables() {
         const option = document.createElement("option");
         option.value = "";
         option.textContent = "Unable to load tables";
-
         tableSelect.appendChild(option);
 
-        showMessage(
-            "Could not load tables. " + error.message,
-            true
-        );
+        showMessage("Could not load tables: " + error.message, true);
     } finally {
         tableSelect.disabled = false;
     }
 }
 
-/*
- * Clear the selected-record details.
- */
 function clearSelectedDetails() {
     selectedDetails.replaceChildren();
 
-    const paragraph = document.createElement("p");
-    paragraph.className = "muted";
-    paragraph.textContent = "Select View to see record details.";
-
-    selectedDetails.appendChild(paragraph);
+    const p = document.createElement("p");
+    p.className = "muted";
+    p.textContent = "Select View to see record details.";
+    selectedDetails.appendChild(p);
 }
 
-/*
- * Display all columns of a selected record.
- */
 function viewRecord(record) {
-    const definition = getSchema(currentTable);
-
-    if (!definition) {
-        showMessage(
-            "No schema is available for this table.",
-            true
-        );
-        return;
-    }
+    const columns = getSchema(currentTable);
+    if (!columns) return showMessage("Schema missing for this table.", true);
 
     selectedDetails.replaceChildren();
 
-    definition.forEach(column => {
+    columns.forEach(column => {
         const box = document.createElement("div");
         box.className = "detail";
 
@@ -707,232 +416,349 @@ function viewRecord(record) {
         const value = document.createElement("span");
         value.textContent = displayValue(getValue(record, column));
 
-        box.appendChild(heading);
-        box.appendChild(value);
-
+        box.append(heading, value);
         selectedDetails.appendChild(box);
     });
 
-    selectedDetails.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest"
-    });
+    selectedDetails.scrollIntoView({behavior: "smooth", block: "nearest"});
 }
 
-/*
- * Load records for the selected table.
- */
 async function loadRecords() {
     if (!currentTable) {
         records = [];
-
         tableHead.replaceChildren();
         showTableMessage("Select a table to begin.");
-
-        recordsHeading.textContent = "Records";
         recordCount.textContent = "Select a table.";
-
+        recordsHeading.textContent = "Records";
         return;
     }
 
-    const definition = getSchema(currentTable);
-
-    if (!definition) {
+    if (!getSchema(currentTable)) {
         records = [];
-
         tableHead.replaceChildren();
-
-        showTableMessage(
-            "No frontend schema is defined for table: " +
-            currentTable
-        );
-
+        showTableMessage("No frontend schema for " + currentTable);
         recordCount.textContent = "Unsupported table.";
-
-        showMessage(
-            "Schema missing for " + currentTable + ".",
-            true
-        );
-
         return;
     }
 
     showTableMessage("Loading records...");
     recordCount.textContent = "Loading...";
 
-    const query = searchInput.value.trim();
+    let url = API + "/" + encodeURIComponent(currentTable);
+    const search = searchInput.value.trim();
 
-    let url =
-        API + "/" + encodeURIComponent(currentTable);
-
-    if (query) {
-        url += "?search=" + encodeURIComponent(query);
-    }
+    if (search) url += "?search=" + encodeURIComponent(search);
 
     try {
         const data = await request(url);
 
         if (!Array.isArray(data)) {
-            throw new Error(
-                "Expected a JSON array from the records endpoint."
-            );
+            throw new Error("Records response is not a JSON array.");
         }
 
         records = data.filter(
-            record =>
-                record !== null &&
-                typeof record === "object" &&
-                !Array.isArray(record)
+            item => item && typeof item === "object" && !Array.isArray(item)
         );
 
         renderRecords();
 
     } catch (error) {
         records = [];
-
         tableHead.replaceChildren();
-
-        showTableMessage(
-            "Unable to load records: " + error.message
-        );
-
+        showTableMessage("Unable to load records: " + error.message);
         recordCount.textContent = "Failed to load records.";
-
-        showMessage(
-            "Unable to load " + currentTable + ". " +
-            error.message,
-            true
-        );
+        showMessage("Unable to load " + currentTable + ": " + error.message, true);
     }
 }
 
-/*
- * Render the records table.
- */
+function getRecordKey(record) {
+    const keys = primaryKeys[currentTable.toLowerCase()] || [];
+    const result = {};
+
+    if (!keys.length) {
+        throw new Error("Primary key is not configured for this table.");
+    }
+
+    keys.forEach(key => {
+        const value = getValue(record, key);
+
+        if (value === null || value === undefined || value === "") {
+            throw new Error("Primary key " + key + " is missing from this record.");
+        }
+
+        result[key] = value;
+    });
+
+    return result;
+}
+
 function renderRecords() {
     tableHead.replaceChildren();
     tableBody.replaceChildren();
 
-    const definition = getSchema(currentTable);
+    const columns = getSchema(currentTable);
 
-    /*
-     * Defensive check: never access .fields or iterate a
-     * schema definition unless it exists.
-     */
-    if (!Array.isArray(definition)) {
-        showTableMessage(
-            "No valid schema is available for " + currentTable + "."
-        );
-
+    if (!columns) {
+        showTableMessage("Schema missing for " + currentTable);
         recordCount.textContent = "Schema unavailable.";
         return;
     }
 
     recordsHeading.textContent = currentTable + " Records";
+    recordCount.textContent = records.length + " record(s) found";
 
-    recordCount.textContent =
-        records.length + " record(s) found";
+    const header = document.createElement("tr");
 
-    const headerRow = document.createElement("tr");
-
-    definition.forEach(column => {
+    columns.forEach(column => {
         const th = document.createElement("th");
         th.textContent = column;
-
-        headerRow.appendChild(th);
+        header.appendChild(th);
     });
 
-    const actionHeader = document.createElement("th");
-    actionHeader.textContent = "Actions";
-
-    headerRow.appendChild(actionHeader);
-    tableHead.appendChild(headerRow);
+    const actionsHeader = document.createElement("th");
+    actionsHeader.textContent = "Actions";
+    header.appendChild(actionsHeader);
+    tableHead.appendChild(header);
 
     if (records.length === 0) {
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
-
-        cell.colSpan = definition.length + 1;
-        cell.textContent = "No records found.";
-
-        row.appendChild(cell);
-        tableBody.appendChild(row);
-
+        showTableMessage("No records found. Use + Add Record to create one.");
         return;
     }
 
     records.forEach(record => {
         const row = document.createElement("tr");
 
-        definition.forEach(column => {
+        columns.forEach(column => {
             const cell = document.createElement("td");
-
-            cell.textContent = displayValue(
-                getValue(record, column)
-            );
-
+            cell.textContent = displayValue(getValue(record, column));
             row.appendChild(cell);
         });
 
         const actionCell = document.createElement("td");
+        actionCell.className = "row-actions";
 
-        actionCell.appendChild(
-            makeButton(
-                "View",
-                "view",
-                () => viewRecord(record)
-            )
-        );
+        actionCell.appendChild(makeButton("View", "view", () => viewRecord(record)));
+        actionCell.appendChild(makeButton("Edit", "edit", () => openRecordForm("edit", record)));
+        actionCell.appendChild(makeButton("Delete", "delete", () => deleteRecord(record)));
 
         row.appendChild(actionCell);
         tableBody.appendChild(row);
     });
 }
 
-/*
- * Table selection.
- */
-tableSelect.addEventListener("change", async () => {
-    currentTable = tableSelect.value;
-    searchInput.value = "";
+function openRecordForm(mode, record = null) {
+    if (!currentTable) {
+        showMessage("Select a table first.", true);
+        return;
+    }
 
-    clearSelectedDetails();
+    const columns = getSchema(currentTable);
+    if (!columns) {
+        showMessage("Schema missing for this table.", true);
+        return;
+    }
 
-    recordsHeading.textContent =
-        currentTable ? currentTable + " Records" : "Records";
+    formMode = mode;
+    editingRecord = record;
+    recordForm.reset();
+    recordFormFields.replaceChildren();
 
-    await loadRecords();
-});
+    const keys = primaryKeys[currentTable.toLowerCase()] || [];
 
-/*
- * Search records.
- */
-document.getElementById("searchButton")
-    .addEventListener("click", async () => {
-        await loadRecords();
+    recordFormHeading.textContent =
+        mode === "edit" ? "Edit " + currentTable + " Record"
+                        : "Add New " + currentTable + " Record";
+
+    recordFormHelp.textContent = mode === "edit"
+        ? "Update the fields and save your changes. Primary keys cannot be changed."
+        : "Enter the new record details. Leave auto-generated IDs blank if appropriate.";
+
+    saveRecordButton.textContent = mode === "edit" ? "Save Changes" : "Add Record";
+
+    columns.forEach(column => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "form-field";
+
+        const label = document.createElement("label");
+        label.htmlFor = "field_" + column;
+        label.textContent = column;
+
+        let input;
+        const lower = column.toLowerCase();
+
+        if (/symptoms|diagnosis|treatment|doctor_note|record_data|instruction|purpose|brought_by/i.test(lower)) {
+            input = document.createElement("textarea");
+        } else {
+            input = document.createElement("input");
+
+            if (lower.includes("date")) {
+                input.type = "date";
+            } else {
+                input.type = "text";
+            }
+        }
+
+        input.id = "field_" + column;
+        input.name = column;
+        input.autocomplete = "off";
+
+        const existing = mode === "edit" && record
+            ? getValue(record, column)
+            : null;
+
+        input.value = existing === null || existing === undefined ? "" : String(existing);
+
+        const isKey = keys.some(key => key.toLowerCase() === lower);
+
+        if (mode === "edit" && isKey) {
+            input.readOnly = true;
+            input.title = "Primary key cannot be changed.";
+        }
+
+        wrapper.append(label, input);
+        recordFormFields.appendChild(wrapper);
     });
 
-searchInput.addEventListener("keydown", async event => {
-    if (event.key === "Enter") {
-        event.preventDefault();
+    recordFormPanel.classList.remove("hidden");
+    recordFormPanel.scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+function closeRecordForm() {
+    recordFormPanel.classList.add("hidden");
+    recordFormFields.replaceChildren();
+    recordForm.reset();
+    editingRecord = null;
+}
+
+async function deleteRecord(record) {
+    let key;
+
+    try {
+        key = getRecordKey(record);
+    } catch (error) {
+        showMessage(error.message, true);
+        return;
+    }
+
+    const summary = Object.entries(key)
+        .map(([name, value]) => name + "=" + value)
+        .join(", ");
+
+    if (!confirm("Delete this record?\n" + summary + "\nThis cannot be undone.")) {
+        return;
+    }
+
+    try {
+        const result = await request(
+            API + "/" + encodeURIComponent(currentTable),
+            {method: "DELETE", body: JSON.stringify(key)}
+        );
+
+        showMessage(result?.message || "Record deleted successfully.");
+        clearSelectedDetails();
         await loadRecords();
+
+    } catch (error) {
+        showMessage("Delete failed: " + error.message, true);
+    }
+}
+
+recordForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const columns = getSchema(currentTable);
+    if (!columns) return showMessage("Select a supported table first.", true);
+
+    const keys = primaryKeys[currentTable.toLowerCase()] || [];
+    const payload = {};
+
+    columns.forEach(column => {
+        const input = recordForm.elements.namedItem(column);
+        if (!input) return;
+
+        const value = input.value.trim();
+        const isKey = keys.some(key => key.toLowerCase() === column.toLowerCase());
+
+        if (formMode === "add" && value === "") return;
+
+        if (formMode === "edit" && isKey) {
+            payload[column] = getValue(editingRecord, column);
+        } else {
+            payload[column] = value;
+        }
+    });
+
+    if (formMode === "edit") {
+        keys.forEach(key => {
+            const exists = Object.keys(payload).some(
+                name => name.toLowerCase() === key.toLowerCase()
+            );
+
+            if (!exists) payload[key] = getValue(editingRecord, key);
+        });
+    }
+
+    saveRecordButton.disabled = true;
+
+    try {
+        const result = await request(
+            API + "/" + encodeURIComponent(currentTable),
+            {
+                method: formMode === "edit" ? "PUT" : "POST",
+                body: JSON.stringify(payload)
+            }
+        );
+
+        showMessage(
+            result?.message ||
+            (formMode === "edit" ? "Record updated successfully."
+                                 : "Record added successfully.")
+        );
+
+        closeRecordForm();
+        searchInput.value = "";
+        await loadRecords();
+
+    } catch (error) {
+        showMessage(
+            (formMode === "edit" ? "Update" : "Add") +
+            " failed: " + error.message,
+            true
+        );
+    } finally {
+        saveRecordButton.disabled = false;
     }
 });
 
-/*
- * Show all records by clearing the search text.
- */
-document.getElementById("showAllButton")
-    .addEventListener("click", async () => {
-        searchInput.value = "";
-        await loadRecords();
-    });
+tableSelect.addEventListener("change", async () => {
+    currentTable = tableSelect.value;
+    searchInput.value = "";
+    closeRecordForm();
+    clearSelectedDetails();
+    await loadRecords();
+});
 
-/*
- * Start the page.
- */
+$("searchButton").addEventListener("click", loadRecords);
+
+searchInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        loadRecords();
+    }
+});
+
+$("showAllButton").addEventListener("click", () => {
+    searchInput.value = "";
+    loadRecords();
+});
+
+$("addRecordButton").addEventListener("click", () => {
+    openRecordForm("add");
+});
+
+$("cancelFormButton").addEventListener("click", closeRecordForm);
+
 loadTables();
 </script>
-
 </body>
 </html>
